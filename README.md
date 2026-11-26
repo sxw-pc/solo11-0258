@@ -13,3 +13,10 @@ python -m unittest discover -s tests -v
 ```
 
 每个子系统分别有 `fixtures/<入口>_normal.json` 与 `_failure.json`。各入口可用 `--fixture` 单独调用，同一数据库上按 demo 顺序运行。原始命令和结果在 SQLite 事务内记入事件；`replay` 从空库重新执行并逐业务表比较。固定数字时刻仅用于本地可复现实验，实际控制器接入与可信回执源超出项目边界。
+
+The isolated operational examples add availability budgets based on failed
+step receipts, a node-local artifact mirror with layer pins, and byte-limited
+operator review packets. On a fresh database run `lease_normal.json` with
+`lease`, then `plan_normal.json` with `plan`. On that database, each of
+`availability`, `mirror`, and `retention` accepts its matching
+`fixtures/<command>_examples.json`. All three are included in database replay.

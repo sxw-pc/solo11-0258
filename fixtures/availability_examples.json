@@ -1,0 +1,7 @@
+[
+ {"op":"receipt","subsystem":"takeover","event_id":"avail-failed","id":"avail-proof","step":"step-1","term":1,"token":"domain-a:1:external-slot-a","effect":"failed"},
+ {"op":"budget","event_id":"avail-config","id":"regional-budget","domain":"domain-a","start":0,"end":30,"allowance":8},
+ {"op":"observe","event_id":"avail-observe-1","id":"sensor-1","budget":"regional-budget","step":"step-1","start":5,"end":10},
+ {"op":"observe","event_id":"avail-observe-2","id":"sensor-2","budget":"regional-budget","step":"step-1","start":9,"end":14},
+ {"op":"assess","event_id":"avail-check","budget":"regional-budget"}
+]

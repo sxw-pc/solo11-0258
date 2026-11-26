@@ -1,0 +1,7 @@
+[
+ {"op":"open","event_id":"retention-open","id":"handoff-packet","capacity":500},
+ {"op":"keep","event_id":"retention-keep-a","packet":"handoff-packet","event":"elect-1"},
+ {"op":"keep","event_id":"retention-keep-dup","packet":"handoff-packet","event":"elect-1"},
+ {"op":"keep","event_id":"retention-keep-b","packet":"handoff-packet","event":"send-1"},
+ {"op":"inspect","event_id":"retention-read","packet":"handoff-packet"}
+]

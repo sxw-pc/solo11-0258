@@ -1,0 +1,10 @@
+[
+ {"op":"node","event_id":"mirror-node","id":"node-a","domain":"domain-a","capacity":7},
+ {"op":"fetch","event_id":"mirror-fetch-a","node":"node-a","digest":"base","bytes":4},
+ {"op":"fetch","event_id":"mirror-fetch-b","node":"node-a","digest":"base","bytes":4},
+ {"op":"pin","event_id":"mirror-pin","node":"node-a","resource":"svc-a","digest":"base"},
+ {"op":"evict","event_id":"mirror-denied","node":"node-a","digest":"base"},
+ {"op":"fetch","event_id":"mirror-capacity","node":"node-a","digest":"other","bytes":4},
+ {"op":"unpin","event_id":"mirror-unpin","node":"node-a","resource":"svc-a","digest":"base"},
+ {"op":"evict","event_id":"mirror-evict","node":"node-a","digest":"base"}
+]
