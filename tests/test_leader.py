@@ -66,6 +66,22 @@ class LeaderBusiness(unittest.TestCase):
         self.assertEqual(takeover.run(self.db,cmd)['decision'],'compensation_unproven')
         self.assertEqual(takeover.run(self.db,dict(cmd,event_id='resolve2',compensation_receipt='undo-receipt'))['decision'],'takeover_complete')
         self.assertEqual(one(self.db,"SELECT compensation_receipt FROM compensation_cases WHERE id='case'")['compensation_receipt'],'undo-receipt')
+    def test_inherit_rechecks_current_domain_membership_and_goal(self):
+        self.base()
+        takeover.run(self.db,{'op':'receipt','event_id':'r','id':'r','step':'step-1','term':1,'token':'domain-a:1:external-slot-a','effect':'applied'})
+        lease.run(self.db,{'op':'elect','event_id':'e2','domain':'domain-a','term':2,'holder':'controller-b','at':21,'until':40})
+        takeover.run(self.db,{'op':'open','event_id':'open','id':'case','step':'step-1','new_term':2,'holder':'controller-b','at':22})
+        lease.run(self.db,{'op':'domain','event_id':'split','id':'domain-a','generation':2,'members':['svc-b']})
+        cmd={'op':'resolve','event_id':'inherit','id':'case','holder':'controller-b','mode':'inherit','report':'rep','at':23}
+        self.assertEqual(takeover.run(self.db,cmd)['decision'],'inherit_stale_context')
+        self.assertEqual(one(self.db,"SELECT state FROM compensation_cases WHERE id='case'")['state'],'open')
+    def test_inherit_rechecks_current_desired_revision(self):
+        self.base()
+        takeover.run(self.db,{'op':'receipt','event_id':'r','id':'r','step':'step-1','term':1,'token':'domain-a:1:external-slot-a','effect':'applied'})
+        lease.run(self.db,{'op':'elect','event_id':'e2','domain':'domain-a','term':2,'holder':'controller-b','at':21,'until':40})
+        takeover.run(self.db,{'op':'open','event_id':'open','id':'case','step':'step-1','new_term':2,'holder':'controller-b','at':22})
+        plan.run(self.db,{'op':'desired','event_id':'new-goal','id':'revision-2','domain':'domain-a','resource':'svc-a','generation':2,'digest':'digest-v2'})
+        self.assertEqual(takeover.run(self.db,{'op':'resolve','event_id':'inherit','id':'case','holder':'controller-b','mode':'inherit','report':'rep','at':23})['decision'],'inherit_stale_context')
     def test_wrong_effect_token_rejected(self):
         self.base()
         self.assertEqual(takeover.run(self.db,{'op':'receipt','event_id':'forged','id':'forged','step':'step-1','term':1,'token':'wrong','effect':'applied'})['decision'],'receipt_rejected')

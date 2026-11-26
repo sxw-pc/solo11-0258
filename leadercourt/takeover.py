@@ -35,6 +35,12 @@ def handle(db,x):
         receipt=one(db,'SELECT * FROM external_receipts WHERE id=?',(case['receipt_id'],)) if case['receipt_id'] else None
         if x['mode']=='inherit' and (not receipt or receipt['effect']!='applied'):
             return {'decision':'inherit_unproven'}
+        if x['mode']=='inherit':
+            revision=one(db,'SELECT * FROM desired_revisions WHERE id=?',(p['revision_id'],))
+            member=one(db,'SELECT 1 FROM domain_members WHERE domain_id=? AND resource=?',(p['domain_id'],revision['resource'])) if revision else None
+            latest=one(db,'SELECT MAX(generation) generation FROM desired_revisions WHERE domain_id=? AND resource=?',(p['domain_id'],revision['resource'])) if revision else None
+            if not member or not latest or latest['generation']!=revision['generation']:
+                return {'decision':'inherit_stale_context'}
         if x['mode']=='compensate' and (not receipt or receipt['effect']!='applied' or not x.get('compensation_receipt')):
             return {'decision':'compensation_unproven'}
         db.execute('UPDATE compensation_cases SET mode=?,state=?,compensation_receipt=? WHERE id=?',(x['mode'],'isolated' if x['mode']=='isolate' else 'complete',x.get('compensation_receipt'),x['id']))
