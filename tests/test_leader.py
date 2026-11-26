@@ -23,6 +23,8 @@ class LeaderBusiness(unittest.TestCase):
         self.base()
         self.assertEqual(lease.run(self.db,{'op':'elect','event_id':'e2','domain':'domain-a','term':2,'holder':'controller-b','at':21,'until':40})['decision'],'elected')
         self.assertEqual(lease.run(self.db,{'op':'heartbeat','event_id':'hb','id':'hb','domain':'domain-a','term':1,'holder':'controller-a','at':22,'until':50})['decision'],'heartbeat_denied')
+        self.assertEqual(one(self.db,"SELECT state FROM fence_tokens WHERE domain_id='domain-a' AND term=1")['state'],'revoked')
+        self.assertEqual(one(self.db,"SELECT state FROM fence_tokens WHERE domain_id='domain-a' AND term=2")['state'],'active')
         self.assertEqual(plan.run(self.db,{'op':'dispatch','event_id':'old','step':'step-2','holder':'controller-a','at':23})['decision'],'dispatch_denied')
     def test_predecessor_receipt_changes_next_step_eligibility(self):
         self.base()

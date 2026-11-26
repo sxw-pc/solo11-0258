@@ -32,6 +32,9 @@ def handle(db,x):
         if not p or p['state'] not in ('planned','partial') or step['state']!='planned':return {'decision':'dispatch_denied'}
         term=current(db,p['domain_id'],x['at'])
         if not term or term['term']!=p['term'] or term['holder']!=x['holder']:return {'decision':'fenced_dispatch'}
+        fence=one(db,"SELECT * FROM fence_tokens WHERE domain_id=? AND term=? AND state='active'",(p['domain_id'],p['term']))
+        if not fence or fence['holder']!=x['holder']:
+            return {'decision':'fence_token_invalid'}
         rev=one(db,'SELECT * FROM desired_revisions WHERE id=?',(p['revision_id'],))
         latest=one(db,'SELECT MAX(generation) gen FROM desired_revisions WHERE domain_id=? AND resource=?',(rev['domain_id'],rev['resource']))
         if latest['gen']!=rev['generation']:return {'decision':'goal_changed'}

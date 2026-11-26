@@ -21,7 +21,9 @@ def handle(db,x):
         incumbent=current(db,x['domain'],x['at'])
         if incumbent:return {'decision':'term_still_live'}
         db.execute("UPDATE leadership_terms SET state='expired' WHERE domain_id=? AND state='active'",(x['domain'],))
+        db.execute("UPDATE fence_tokens SET state='revoked' WHERE domain_id=? AND state='active'",(x['domain'],))
         db.execute('INSERT INTO leadership_terms VALUES(?,?,?,?,?)',(x['domain'],x['term'],x['holder'],x['until'],'active'))
+        db.execute('INSERT INTO fence_tokens VALUES(?,?,?,?,?)',(x['domain'],x['term'],x['holder'],f"{x['domain']}:{x['term']}:{x['holder']}",'active'))
         db.execute("UPDATE action_plans SET state='stale' WHERE domain_id=? AND term<? AND state IN ('planned','partial')",(x['domain'],x['term']))
         return {'decision':'elected','fence':x['term']}
     if op=='heartbeat':
@@ -35,6 +37,7 @@ def handle(db,x):
         term=one(db,'SELECT * FROM leadership_terms WHERE domain_id=? AND term=?',(x['domain'],x['term']))
         if not term or term['holder']!=x['holder'] or term['state']!='active':return {'decision':'fence_denied'}
         db.execute("UPDATE leadership_terms SET state='fenced' WHERE domain_id=? AND term=?",(x['domain'],x['term']))
+        db.execute("UPDATE fence_tokens SET state='revoked' WHERE domain_id=? AND term=?",(x['domain'],x['term']))
         db.execute("UPDATE action_plans SET state='stale' WHERE domain_id=? AND term=? AND state IN ('planned','partial')",(x['domain'],x['term']))
         return {'decision':'fenced'}
     return {'decision':'unknown_operation'}

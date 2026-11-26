@@ -5,6 +5,7 @@ SCHEMA='''
 CREATE TABLE IF NOT EXISTS domains(id TEXT PRIMARY KEY,generation INTEGER,state TEXT);
 CREATE TABLE IF NOT EXISTS domain_members(domain_id TEXT,resource TEXT,PRIMARY KEY(domain_id,resource));
 CREATE TABLE IF NOT EXISTS leadership_terms(domain_id TEXT,term INTEGER,holder TEXT,until_ts INTEGER,state TEXT,PRIMARY KEY(domain_id,term));
+CREATE TABLE IF NOT EXISTS fence_tokens(domain_id TEXT,term INTEGER,holder TEXT,token TEXT,state TEXT,PRIMARY KEY(domain_id,term));
 CREATE TABLE IF NOT EXISTS heartbeats(id TEXT PRIMARY KEY,domain_id TEXT,term INTEGER,holder TEXT,at INTEGER,until_ts INTEGER);
 CREATE TABLE IF NOT EXISTS desired_revisions(id TEXT PRIMARY KEY,domain_id TEXT,resource TEXT,generation INTEGER,digest TEXT);
 CREATE TABLE IF NOT EXISTS action_plans(id TEXT PRIMARY KEY,domain_id TEXT,term INTEGER,revision_id TEXT,state TEXT);
@@ -14,7 +15,7 @@ CREATE TABLE IF NOT EXISTS compensation_cases(id TEXT PRIMARY KEY,step_id TEXT,n
 CREATE TABLE IF NOT EXISTS handoff_reports(id TEXT PRIMARY KEY,domain_id TEXT,new_term INTEGER,decision TEXT,case_id TEXT);
 CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,subsystem TEXT,event_id TEXT UNIQUE,payload TEXT,result TEXT);
 '''
-TABLES=['domains','domain_members','leadership_terms','heartbeats','desired_revisions','action_plans','action_steps','external_receipts','compensation_cases','handoff_reports']
+TABLES=['domains','domain_members','leadership_terms','fence_tokens','heartbeats','desired_revisions','action_plans','action_steps','external_receipts','compensation_cases','handoff_reports']
 def connect(path):
     db=sqlite3.connect(path,isolation_level=None);db.row_factory=sqlite3.Row;db.execute('PRAGMA busy_timeout=5000');db.executescript(SCHEMA);return db
 def one(db,sql,args=()):
