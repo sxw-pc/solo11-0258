@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,subsyste
 '''
 TABLES=['domains','domain_members','leadership_terms','fence_tokens','heartbeats','desired_revisions','action_plans','action_steps','external_receipts','compensation_cases','handoff_reports']
 def connect(path):
-    from . import availability,mirror,retention
-    db=sqlite3.connect(path,isolation_level=None);db.row_factory=sqlite3.Row;db.execute('PRAGMA busy_timeout=5000');db.executescript(SCHEMA+availability.SCHEMA+mirror.SCHEMA+retention.SCHEMA);return db
+    from . import availability,mirror,retention,experiment,recovery
+    db=sqlite3.connect(path,isolation_level=None);db.row_factory=sqlite3.Row;db.execute('PRAGMA busy_timeout=5000');db.executescript(SCHEMA+availability.SCHEMA+mirror.SCHEMA+retention.SCHEMA+experiment.SCHEMA+recovery.SCHEMA);return db
 def one(db,sql,args=()):
     row=db.execute(sql,args).fetchone();return dict(row) if row else None
 def many(db,sql,args=()):return [dict(row) for row in db.execute(sql,args)]
@@ -36,12 +36,12 @@ def act(db,subsystem,x,handler):
         db.execute('INSERT INTO events(subsystem,event_id,payload,result) VALUES(?,?,?,?)',(subsystem,x['event_id'],body,json.dumps(result,sort_keys=True,ensure_ascii=False)))
         return result
 def replay(path):
-    from . import lease,plan,takeover,availability,mirror,retention
-    a=connect(path);b=connect(':memory:');handlers={'lease':lease.run,'plan':plan.run,'takeover':takeover.run,'availability':availability.run,'mirror':mirror.run,'retention':retention.run};bad=[]
+    from . import lease,plan,takeover,availability,mirror,retention,experiment,recovery
+    a=connect(path);b=connect(':memory:');handlers={'lease':lease.run,'plan':plan.run,'takeover':takeover.run,'availability':availability.run,'mirror':mirror.run,'retention':retention.run,'experiment':experiment.run,'recovery':recovery.run};bad=[]
     events=many(a,'SELECT * FROM events ORDER BY seq')
     for n,e in enumerate(events,1):
         got=handlers[e['subsystem']](b,json.loads(e['payload']))
         if got!=json.loads(e['result']):bad.append({'event':n})
-    for table in TABLES+availability.TABLES+mirror.TABLES+retention.TABLES:
+    for table in TABLES+availability.TABLES+mirror.TABLES+retention.TABLES+experiment.TABLES+recovery.TABLES:
         if [tuple(r) for r in a.execute('SELECT * FROM '+table+' ORDER BY rowid')]!=[tuple(r) for r in b.execute('SELECT * FROM '+table+' ORDER BY rowid')]:bad.append({'table':table})
     a.close();b.close();return {'events':len(events),'verified':not bad,'differences':bad}

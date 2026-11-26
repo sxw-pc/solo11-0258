@@ -20,3 +20,10 @@ operator review packets. On a fresh database run `lease_normal.json` with
 `lease`, then `plan_normal.json` with `plan`. On that database, each of
 `availability`, `mirror`, and `retention` accepts its matching
 `fixtures/<command>_examples.json`. All three are included in database replay.
+
+The `experiment` command accepts exposure and response outcomes for a specific
+stored revision. The `recovery` command captures the latest complete set of
+resource goals in a domain and restores the fixed version into a simulated
+target. Run `lease_normal.json`, then `plan_normal.json`, then pass the
+corresponding `fixtures/<command>_examples.json` to either command. These tables
+are included in the replay check.

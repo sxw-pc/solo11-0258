@@ -1,0 +1,9 @@
+[
+ {"op":"open","event_id":"experiment-open","id":"rollout-a","revision":"revision-1","minimum":10,"threshold":10},
+ {"op":"expose","event_id":"experiment-exp-1","experiment":"rollout-a","cohort":"blue","arm":"control"},
+ {"op":"expose","event_id":"experiment-exp-2","experiment":"rollout-a","cohort":"green","arm":"candidate"},
+ {"op":"observe","event_id":"experiment-ob-1","experiment":"rollout-a","cohort":"blue","attempts":10,"failures":1},
+ {"op":"assess","event_id":"experiment-early","experiment":"rollout-a"},
+ {"op":"observe","event_id":"experiment-ob-2","experiment":"rollout-a","cohort":"green","attempts":10,"failures":2},
+ {"op":"assess","event_id":"experiment-final","experiment":"rollout-a"}
+]

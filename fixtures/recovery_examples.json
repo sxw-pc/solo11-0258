@@ -1,0 +1,8 @@
+[
+ {"op":"capture","event_id":"recover-early","id":"rp-missing","domain":"domain-a"},
+ {"subsystem":"plan","op":"desired","event_id":"recover-goal","id":"recovery-b-v1","domain":"domain-a","resource":"svc-b","generation":1,"digest":"svc-b-v1"},
+ {"op":"capture","event_id":"recover-capture","id":"rp-1","domain":"domain-a"},
+ {"subsystem":"plan","op":"desired","event_id":"recover-goal2","id":"recovery-b-v2","domain":"domain-a","resource":"svc-b","generation":2,"digest":"svc-b-v2"},
+ {"op":"restore","event_id":"recover-restore","point":"rp-1","target":"standby-east"},
+ {"op":"restore","event_id":"recover-dup","point":"rp-1","target":"standby-east"}
+]
