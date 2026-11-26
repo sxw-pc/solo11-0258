@@ -1,0 +1,1 @@
+[{"op":"receipt","event_id":"forged-receipt","id":"forged","step":"step-1","term":1,"token":"wrong","effect":"applied"},{"op":"open","event_id":"repeat-open","id":"case-2","step":"step-1","new_term":2,"holder":"controller-b","at":25}]

@@ -1,0 +1,1 @@
+[{"op":"heartbeat","event_id":"late-heartbeat","id":"heartbeat-old","domain":"domain-a","term":1,"holder":"controller-a","at":22,"until":50},{"op":"elect","event_id":"old-election","domain":"domain-a","term":1,"holder":"controller-a","at":22,"until":50}]

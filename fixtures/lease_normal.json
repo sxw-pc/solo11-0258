@@ -1,0 +1,1 @@
+[{"op":"domain","event_id":"domain-1","id":"domain-a","generation":1,"members":["svc-a","svc-b"]},{"op":"elect","event_id":"elect-1","domain":"domain-a","term":1,"holder":"controller-a","at":1,"until":20}]
