@@ -1,0 +1,115 @@
+[
+    {
+        "op": "domain",
+        "event_id": "domain-1",
+        "id": "domain-a",
+        "generation": 1,
+        "members": ["svc-a", "svc-b"]
+    },
+    {
+        "op": "elect",
+        "event_id": "elect-1",
+        "domain": "domain-a",
+        "term": 1,
+        "holder": "controller-a",
+        "at": 1,
+        "until": 20
+    },
+    {
+        "op": "desired",
+        "event_id": "desired-1",
+        "id": "revision-1",
+        "domain": "domain-a",
+        "resource": "svc-a",
+        "generation": 1,
+        "digest": "digest-v1"
+    },
+    {
+        "op": "plan",
+        "event_id": "plan-1",
+        "id": "plan-a",
+        "domain": "domain-a",
+        "term": 1,
+        "holder": "controller-a",
+        "revision": "revision-1",
+        "at": 5
+    },
+    {
+        "op": "step",
+        "event_id": "step-a-1",
+        "id": "step-a",
+        "plan": "plan-a",
+        "key": "slot-a"
+    },
+    {
+        "op": "step",
+        "event_id": "step-a-2",
+        "id": "step-a-next",
+        "plan": "plan-a",
+        "key": "publish-a",
+        "depends": "step-a"
+    },
+    {
+        "op": "step",
+        "event_id": "step-b-1",
+        "id": "step-b",
+        "plan": "plan-a",
+        "key": "slot-b"
+    },
+    {
+        "op": "step",
+        "event_id": "step-b-2",
+        "id": "step-b-next",
+        "plan": "plan-a",
+        "key": "publish-b",
+        "depends": "step-b"
+    },
+    {
+        "op": "dispatch",
+        "event_id": "send-a",
+        "step": "step-a",
+        "holder": "controller-a",
+        "at": 10
+    },
+    {
+        "op": "receipt",
+        "subsystem": "takeover",
+        "event_id": "fail-a",
+        "id": "fail-a",
+        "step": "step-a",
+        "term": 1,
+        "token": "domain-a:1:slot-a",
+        "effect": "failed"
+    },
+    {
+        "op": "dispatch",
+        "event_id": "dispatch-x",
+        "step": "step-a-next",
+        "holder": "controller-a",
+        "at": 11
+    },
+    {
+        "op": "dispatch",
+        "event_id": "send-b",
+        "step": "step-b",
+        "holder": "controller-a",
+        "at": 11
+    },
+    {
+        "op": "dispatch",
+        "event_id": "dispatch-y",
+        "step": "step-b-next",
+        "holder": "controller-a",
+        "at": 12
+    },
+    {
+        "op": "receipt",
+        "subsystem": "takeover",
+        "event_id": "late-b-receipt",
+        "id": "late-b-receipt",
+        "step": "step-b",
+        "term": 1,
+        "token": "domain-a:1:slot-b",
+        "effect": "applied"
+    }
+]
