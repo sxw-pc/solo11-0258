@@ -20,3 +20,30 @@ operator review packets. On a fresh database run `lease_normal.json` with
 `lease`, then `plan_normal.json` with `plan`. On that database, each of
 `availability`, `mirror`, and `retention` accepts its matching
 `fixtures/<command>_examples.json`. All three are included in database replay.
+
+`fixtures/mirror_migration_examples.json` is the offline A/B migration
+workflow. Register old/new manifests and approved full/delta sources, then run
+`plan_migration`; the planner searches source and eviction order instead of
+assuming fixture order. Pulls persist one-byte shards plus completion receipts
+in SQLite, so closing/reopening the database is a restart. A target is readable
+only after digest/length verification promotes it into `mirror_layers`.
+
+The capacity-13 A/B fixture demonstrates both authorization modes:
+
+- `independent`: verify/publish/hand off A, evict A's unshared old layer, then
+  resume B's receipted two-shard delta. Predicted and observed peak is 11
+  bytes and new migration network use is 5 bytes (A full 3 + B delta 2).
+- `group`: an early A publication is rejected, B switches from delta to its
+  approved full source, and both resources become visible at one group
+  publication point. Peak is 12 bytes and network use is 6 bytes (3 + 3); the
+  delta route would peak at 14 and is reported with the capacity reason.
+
+Current domain membership is rechecked at publication. A lease/domain member
+change therefore revokes new-version eligibility, while existing mirror pins
+remain until an explicit `unpin`/reader release. Run it with:
+
+```sh
+python -m leadercourt lease --db demo.sqlite --fixture fixtures/lease_normal.json
+python -m leadercourt mirror --db demo.sqlite --fixture fixtures/mirror_migration_examples.json
+python -m leadercourt replay --db demo.sqlite
+```
