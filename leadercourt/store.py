@@ -42,6 +42,9 @@ def replay(path):
     for n,e in enumerate(events,1):
         got=handlers[e['subsystem']](b,json.loads(e['payload']))
         if got!=json.loads(e['result']):bad.append({'event':n})
+    for mark in many(a,'SELECT * FROM availability_marks ORDER BY rowid'):
+        evidence=one(a,'SELECT * FROM availability_evidence WHERE id=?',(mark['evidence'],))
+        availability.record_receipt(b,evidence['step'],mark['receipt'],mark['at'])
     for table in TABLES+availability.TABLES+mirror.TABLES+retention.TABLES:
         if [tuple(r) for r in a.execute('SELECT * FROM '+table+' ORDER BY rowid')]!=[tuple(r) for r in b.execute('SELECT * FROM '+table+' ORDER BY rowid')]:bad.append({'table':table})
     a.close();b.close();return {'events':len(events),'verified':not bad,'differences':bad}

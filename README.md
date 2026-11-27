@@ -20,3 +20,36 @@ operator review packets. On a fresh database run `lease_normal.json` with
 `lease`, then `plan_normal.json` with `plan`. On that database, each of
 `availability`, `mirror`, and `retention` accepts its matching
 `fixtures/<command>_examples.json`. All three are included in database replay.
+
+## Session availability settlement
+
+`availability` keeps the legacy failed-step union accounting
+(`budget`/`observe`/`assess` without `protocol`) and adds offline session
+settlement. A `path` is a recovery path identified by `(domain, name)`.
+A `batch` is a fixed set of already-established customer sessions with a
+demand window and the only paths its clients may use. `probe` evidence proves
+a path in exactly its own interval; probes tied to a takeover action `step`
+stay pending until a verified receipt exists. `reconnect` records an explicit
+re-establishment receipt and its effective time.
+
+`assess` settles one incident under a signed protocol:
+
+- `client`: the batch stays pinned to the path proven by the earliest
+  successful probe and cannot move, even when an adjacent interval proves
+  another allowed path, until a reconnect receipt is recorded.
+- `interval`: each probe request is reconnectable, so adjacent proven
+  intervals may each cover their own demand.
+
+Both report demand and covered session volume-time, unavailable volume-time,
+remaining allowance, per-batch credited/peak served sessions, the paths and
+evidence each figure rests on, and the reason any segment could not be fully
+served (`unproven_path`, `no_reconnect_receipt`, `capacity_short`).
+Assessments are immutable: a later verified takeover receipt that changes a
+relied-on interval only marks the affected evidence and batches, while
+`audit` keeps returning the original figures. `fixtures/availability_protocol_examples.json`
+and `fixtures/availability_boundary_examples.json` are replayable examples.
+
+```sh
+python -m leadercourt availability --db demo.sqlite --fixture fixtures/availability_protocol_examples.json
+python -m leadercourt replay --db demo.sqlite
+```

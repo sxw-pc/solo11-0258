@@ -1,5 +1,6 @@
 from .store import act,one,many
 from .lease import current
+from . import availability
 
 def handle(db,x):
     op=x['op']
@@ -13,6 +14,7 @@ def handle(db,x):
         if x['effect']=='applied':
             db.execute("UPDATE action_steps SET state='confirmed' WHERE id=?",(x['step'],))
         else:db.execute("UPDATE action_steps SET state='failed' WHERE id=?",(x['step'],))
+        availability.record_receipt(db,x['step'],x['id'])
         return {'decision':'effect_confirmed' if x['effect']=='applied' else 'effect_failed'}
     if op=='open':
         step=one(db,'SELECT * FROM action_steps WHERE id=?',(x['step'],))

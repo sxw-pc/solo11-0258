@@ -1,0 +1,11 @@
+[
+ {"op":"budget","event_id":"protocol-budget","id":"incident-two-segments","domain":"domain-a","start":0,"end":12,"allowance":12},
+ {"op":"path","event_id":"protocol-path-a","id":"protocol-a","domain":"domain-a","name":"A","capacity":6},
+ {"op":"path","event_id":"protocol-path-b","id":"protocol-b","domain":"domain-a","name":"B","capacity":6},
+ {"op":"batch","event_id":"protocol-batch","id":"batch-established","budget":"incident-two-segments","sessions":1,"start":0,"end":12,"paths":["A","B"]},
+ {"op":"probe","event_id":"protocol-probe-a","id":"probe-first-half","budget":"incident-two-segments","path":"A","start":0,"end":6,"result":"available"},
+ {"op":"probe","event_id":"protocol-probe-b","id":"probe-second-half","budget":"incident-two-segments","path":"B","start":6,"end":12,"result":"available"},
+ {"op":"assess","event_id":"protocol-settle-client","id":"settle-client","budget":"incident-two-segments","protocol":"client"},
+ {"op":"assess","event_id":"protocol-settle-interval","id":"settle-interval","budget":"incident-two-segments","protocol":"interval"},
+ {"op":"audit","event_id":"protocol-audit-client","id":"settle-client"}
+]

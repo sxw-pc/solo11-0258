@@ -1,0 +1,18 @@
+[ {"op": "budget", "event_id": "past-budget", "id": "past-incident", "domain": "domain-a", "start": 0, "end": 3, "allowance": 3},
+ {"op": "path", "event_id": "past-path", "id": "past-p", "domain": "domain-a", "name": "P", "capacity": 6},
+ {"op": "batch", "event_id": "past-batch", "id": "past-batch", "budget": "past-incident", "sessions": 1, "start": 0, "end": 3, "paths": ["P"]},
+ {"op": "probe", "event_id": "past-probe", "id": "past-proof", "budget": "past-incident", "path": "P", "start": 0, "end": 3, "result": "available"},
+ {"op": "assess", "event_id": "past-settle", "id": "past-settlement", "budget": "past-incident", "protocol": "client"},
+ {"op": "budget", "event_id": "boundary-budget", "id": "incident-boundary", "domain": "domain-a", "start": 0, "end": 12, "allowance": 12},
+ {"op": "path", "event_id": "boundary-path-a", "id": "boundary-a", "domain": "domain-a", "name": "A-local", "capacity": 6},
+ {"op": "path", "event_id": "boundary-path-b", "id": "boundary-b", "domain": "domain-a", "name": "B-local", "capacity": 2},
+ {"op": "batch", "event_id": "boundary-batch-established", "id": "boundary-established", "budget": "incident-boundary", "sessions": 1, "start": 0, "end": 12, "paths": ["A-local", "B-local"]},
+ {"op": "batch", "event_id": "boundary-batch-b-only", "id": "boundary-b-only", "budget": "incident-boundary", "sessions": 2, "start": 0, "end": 12, "paths": ["B-local"]},
+ {"op": "probe", "event_id": "boundary-probe-a", "id": "boundary-probe-first-half", "budget": "incident-boundary", "path": "A-local", "start": 0, "end": 6, "result": "available"},
+ {"op": "probe", "event_id": "boundary-probe-b", "id": "boundary-probe-second-half", "budget": "incident-boundary", "path": "B-local", "start": 6, "end": 12, "result": "available"},
+ {"op": "reconnect", "event_id": "boundary-late-reconnect", "id": "late-reconnect", "budget": "incident-boundary", "batch": "boundary-established", "at": 9, "proof": "late-socket-receipt"},
+ {"op": "assess", "event_id": "boundary-settle-client", "id": "boundary-client", "budget": "incident-boundary", "protocol": "client"},
+ {"op": "assess", "event_id": "boundary-settle-interval", "id": "boundary-interval", "budget": "incident-boundary", "protocol": "interval"},
+ {"op": "audit", "event_id": "boundary-audit-client", "id": "boundary-client"},
+ {"op": "audit", "event_id": "boundary-audit-interval", "id": "boundary-interval"}
+]
