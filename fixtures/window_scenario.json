@@ -1,0 +1,74 @@
+[
+  {"op":"domain","event_id":"domain-1","id":"domain-a","generation":1,"members":["svc-high","svc-low","svc-fix"]},
+  {"op":"elect","event_id":"elect-1","domain":"domain-a","term":1,"holder":"controller-a","at":1,"until":20},
+
+  {"op":"desired","event_id":"goal-h","id":"rev-high","domain":"domain-a","resource":"svc-high","generation":1,"digest":"high-v1"},
+  {"op":"plan","event_id":"plan-h","id":"plan-high","domain":"domain-a","term":1,"holder":"controller-a","revision":"rev-high","at":2},
+  {"op":"step","event_id":"h-step-p1","id":"h-p1","plan":"plan-high","key":"high-pred-1"},
+  {"op":"step","event_id":"h-step-p2","id":"h-p2","plan":"plan-high","key":"high-pred-2","depends":"h-p1"},
+  {"op":"step","event_id":"h-step-s","id":"h-suc","plan":"plan-high","key":"high-successor","depends":"h-p2"},
+
+  {"op":"desired","event_id":"goal-l","id":"rev-low","domain":"domain-a","resource":"svc-low","generation":1,"digest":"low-v1"},
+  {"op":"plan","event_id":"plan-l","id":"plan-low","domain":"domain-a","term":1,"holder":"controller-a","revision":"rev-low","at":2},
+  {"op":"step","event_id":"l-step-p","id":"l-p","plan":"plan-low","key":"low-pred"},
+  {"op":"step","event_id":"l-step-s","id":"l-suc","plan":"plan-low","key":"low-successor","depends":"l-p"},
+
+  {"op":"desired","event_id":"goal-m","id":"rev-fix","domain":"domain-a","resource":"svc-fix","generation":1,"digest":"fix-v1"},
+  {"op":"plan","event_id":"plan-m","id":"plan-fix","domain":"domain-a","term":1,"holder":"controller-a","revision":"rev-fix","at":2},
+  {"op":"step","event_id":"m-step-p1","id":"m-p1","plan":"plan-fix","key":"fix-pred-1"},
+  {"op":"step","event_id":"m-step-p2","id":"m-p2","plan":"plan-fix","key":"fix-pred-2","depends":"m-p1"},
+  {"op":"step","event_id":"m-step-s","id":"m-suc","plan":"plan-fix","key":"fix-successor","depends":"m-p2"},
+
+  {"op":"open","event_id":"win-1-open","id":"win-1","domain":"domain-a","start":10,"end":40,"subsystem":"window",
+   "slots":[{"id":"s0","position":0,"fault_group":"G2"},{"id":"s1","position":1,"fault_group":"G2"},{"id":"s2","position":2,"fault_group":"G2"},
+            {"id":"s3","position":3,"fault_group":"G2"},{"id":"s4","position":4,"fault_group":"G1"},{"id":"s5","position":5,"fault_group":"G1"},
+            {"id":"s6","position":6,"fault_group":"G1"},{"id":"s7","position":7,"fault_group":"G3"}]},
+  {"op":"open","event_id":"win-2-open","id":"win-2","domain":"domain-a","start":10,"end":40,"subsystem":"window",
+   "slots":[{"id":"m0","position":0,"fault_group":"GA"},{"id":"m1","position":1,"fault_group":"GB"},{"id":"m2","position":2,"fault_group":"GA"},
+            {"id":"m3","position":3,"fault_group":"GB"},{"id":"m4","position":4,"fault_group":"GA"}]},
+
+  {"op":"change_add","event_id":"ch-h-add","id":"ch-H","window":"win-1","service":"svc-high","priority":10,"needs_rollback":true,"subsystem":"window",
+   "steps":[{"seq":0,"action_step":"h-p1","role":"predecessor"},{"seq":1,"action_step":"h-p2","role":"predecessor"},{"seq":2,"action_step":"h-suc","role":"successor"}]},
+  {"op":"change_add","event_id":"ch-l-add","id":"ch-L","window":"win-1","service":"svc-low","priority":5,"eligible_groups":["G1"],"subsystem":"window",
+   "steps":[{"seq":0,"action_step":"l-p","role":"predecessor"},{"seq":1,"action_step":"l-suc","role":"successor"}]},
+  {"op":"change_add","event_id":"ch-m-add","id":"ch-M","window":"win-2","service":"svc-fix","priority":9,"subsystem":"window",
+   "steps":[{"seq":0,"action_step":"m-p1","role":"predecessor"},{"seq":1,"action_step":"m-p2","role":"predecessor"},{"seq":2,"action_step":"m-suc","role":"successor"}]},
+
+  {"op":"dispatch","event_id":"send-m-p1","step":"m-p1","holder":"controller-a","at":3},
+  {"op":"receipt","event_id":"rcpt-m-p1","id":"rcpt-m-p1","step":"m-p1","term":1,"token":"domain-a:1:fix-pred-1","effect":"applied"},
+  {"op":"mark_fixed","event_id":"mark-m-p1","window":"win-2","change":"ch-M","slot":"m1","step":"m-p1","subsystem":"window"},
+
+  {"op":"naive_greedy","event_id":"win-1-naive","window":"win-1","subsystem":"window"},
+  {"op":"naive_greedy","event_id":"win-2-naive","window":"win-2","subsystem":"window"},
+  {"op":"authorize","event_id":"win-2-auth-drain","window":"win-2","commitment":"com-fix","mode":"drain","term":1,"holder":"controller-a","at":11,"subsystem":"window"},
+
+  {"op":"authorize","event_id":"auth-drain","window":"win-1","commitment":"com-drain","mode":"drain","term":1,"holder":"controller-a","at":12,"subsystem":"window"},
+
+  {"op":"dispatch","event_id":"send-h-p1","step":"h-p1","holder":"controller-a","at":13},
+  {"op":"snapshot","event_id":"snap-after-dispatch","window":"win-1","subsystem":"window"},
+
+  {"op":"elect","event_id":"elect-2","domain":"domain-a","term":2,"holder":"controller-b","at":21,"until":80,"subsystem":"lease"},
+  {"op":"snapshot","event_id":"snap-after-election","window":"win-1","subsystem":"window"},
+
+  {"op":"dispatch","event_id":"send-h-p2-old-term","step":"h-p2","holder":"controller-b","at":22},
+
+  {"op":"receipt","event_id":"late-receipt-h-p1","id":"rcpt-h-p1","step":"h-p1","term":1,"token":"domain-a:1:high-pred-1","effect":"applied","subsystem":"takeover"},
+  {"op":"snapshot","event_id":"snap-after-receipt","window":"win-1","subsystem":"window"},
+
+  {"op":"desired","event_id":"goal-h2","id":"rev-high-2","domain":"domain-a","resource":"svc-high","generation":2,"digest":"high-v2"},
+  {"op":"plan","event_id":"plan-h2","id":"plan-high-2","domain":"domain-a","term":2,"holder":"controller-b","revision":"rev-high-2","at":23},
+  {"op":"step","event_id":"h2-step-p1","id":"h2-p1","plan":"plan-high-2","key":"high-pred-1"},
+  {"op":"step","event_id":"h2-step-p2","id":"h2-p2","plan":"plan-high-2","key":"high-pred-2","depends":"h2-p1"},
+  {"op":"step","event_id":"h2-step-s","id":"h2-suc","plan":"plan-high-2","key":"high-successor","depends":"h2-p2"},
+  {"op":"desired","event_id":"goal-l2","id":"rev-low-2","domain":"domain-a","resource":"svc-low","generation":2,"digest":"low-v2"},
+  {"op":"plan","event_id":"plan-l2","id":"plan-low-2","domain":"domain-a","term":2,"holder":"controller-b","revision":"rev-low-2","at":23},
+  {"op":"step","event_id":"l2-step-p","id":"l2-p","plan":"plan-low-2","key":"low-pred"},
+  {"op":"step","event_id":"l2-step-s","id":"l2-suc","plan":"plan-low-2","key":"low-successor","depends":"l2-p"},
+
+  {"op":"change_add","event_id":"ch-h2-add","id":"ch-H2","window":"win-1","service":"svc-high","priority":10,"needs_rollback":true,"subsystem":"window",
+   "steps":[{"seq":0,"action_step":"h2-p1","role":"predecessor"},{"seq":1,"action_step":"h2-p2","role":"predecessor"},{"seq":2,"action_step":"h2-suc","role":"successor"}]},
+  {"op":"change_add","event_id":"ch-l2-add","id":"ch-L2","window":"win-1","service":"svc-low","priority":5,"eligible_groups":["G1"],"subsystem":"window",
+   "steps":[{"seq":0,"action_step":"l2-p","role":"predecessor"},{"seq":1,"action_step":"l2-suc","role":"successor"}]},
+  {"op":"authorize","event_id":"auth-drain-2","window":"win-1","commitment":"com-drain-2","mode":"drain","term":2,"holder":"controller-b","at":24,"subsystem":"window"},
+  {"op":"snapshot","event_id":"snap-final","window":"win-1","subsystem":"window"}
+]

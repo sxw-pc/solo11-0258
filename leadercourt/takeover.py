@@ -13,6 +13,7 @@ def handle(db,x):
         if x['effect']=='applied':
             db.execute("UPDATE action_steps SET state='confirmed' WHERE id=?",(x['step'],))
         else:db.execute("UPDATE action_steps SET state='failed' WHERE id=?",(x['step'],))
+        db.execute("UPDATE maintenance_slots SET state='used' WHERE id=(SELECT ca.slot_id FROM commitment_allocations ca WHERE ca.action_step_id=?) AND state='in_flight'",(x['step'],))
         return {'decision':'effect_confirmed' if x['effect']=='applied' else 'effect_failed'}
     if op=='open':
         step=one(db,'SELECT * FROM action_steps WHERE id=?',(x['step'],))

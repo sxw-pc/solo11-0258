@@ -25,6 +25,8 @@ def handle(db,x):
         db.execute('INSERT INTO leadership_terms VALUES(?,?,?,?,?)',(x['domain'],x['term'],x['holder'],x['until'],'active'))
         db.execute('INSERT INTO fence_tokens VALUES(?,?,?,?,?)',(x['domain'],x['term'],x['holder'],f"{x['domain']}:{x['term']}:{x['holder']}",'active'))
         db.execute("UPDATE action_plans SET state='stale' WHERE domain_id=? AND term<? AND state IN ('planned','partial')",(x['domain'],x['term']))
+        from . import window
+        window.release_term(db,x['domain'],x['term'])
         return {'decision':'elected','fence':x['term']}
     if op=='heartbeat':
         term=current(db,x['domain'],x['at'])
@@ -39,6 +41,8 @@ def handle(db,x):
         db.execute("UPDATE leadership_terms SET state='fenced' WHERE domain_id=? AND term=?",(x['domain'],x['term']))
         db.execute("UPDATE fence_tokens SET state='revoked' WHERE domain_id=? AND term=?",(x['domain'],x['term']))
         db.execute("UPDATE action_plans SET state='stale' WHERE domain_id=? AND term=? AND state IN ('planned','partial')",(x['domain'],x['term']))
+        from . import window
+        window.release_term(db,x['domain'],term['term']+1)
         return {'decision':'fenced'}
     return {'decision':'unknown_operation'}
 def run(db,x):return act(db,'lease',x,handle)

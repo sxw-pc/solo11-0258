@@ -32,6 +32,13 @@ def handle(db,x):
         if not p or p['state'] not in ('planned','partial') or step['state']!='planned':return {'decision':'dispatch_denied'}
         term=current(db,p['domain_id'],x['at'])
         if not term or term['term']!=p['term'] or term['holder']!=x['holder']:return {'decision':'fenced_dispatch'}
+        alloc=one(db,'''SELECT ca.*,ms.state AS slot_state,mc.term AS commitment_term,mc.state AS commitment_state
+                        FROM commitment_allocations ca
+                        JOIN maintenance_slots ms ON ms.id=ca.slot_id
+                        JOIN maintenance_commitments mc ON mc.id=ca.commitment_id
+                        WHERE ca.action_step_id=?''',(step['id'],))
+        if alloc and (alloc['commitment_term']!=p['term'] or alloc['commitment_state']!='committed'):
+            return {'decision':'commitment_fenced'}
         fence=one(db,"SELECT * FROM fence_tokens WHERE domain_id=? AND term=? AND state='active'",(p['domain_id'],p['term']))
         if not fence or fence['holder']!=x['holder']:
             return {'decision':'fence_token_invalid'}
@@ -41,9 +48,13 @@ def handle(db,x):
         if step['depends']:
             prev=one(db,'SELECT * FROM action_steps WHERE id=?',(step['depends'],))
             if not prev or prev['state']!='confirmed':return {'decision':'predecessor_unconfirmed'}
+        if alloc and alloc['slot_state'] not in ('held','in_flight'):
+            return {'decision':'slot_not_available'}
         token=f"{p['domain_id']}:{p['term']}:{step['action_key']}"
         db.execute("UPDATE action_steps SET state='dispatched',token=? WHERE id=?",(token,step['id']))
         db.execute("UPDATE action_plans SET state='partial' WHERE id=?",(p['id'],))
-        return {'decision':'dispatched','token':token}
+        if alloc:
+            db.execute("UPDATE maintenance_slots SET state='in_flight' WHERE id=? AND state='held'",(alloc['slot_id'],))
+        return {'decision':'dispatched','token':token,'slot':alloc['slot_id'] if alloc else None}
     return {'decision':'unknown_operation'}
 def run(db,x):return act(db,'plan',x,handle)
