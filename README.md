@@ -27,3 +27,16 @@ resource goals in a domain and restores the fixed version into a simulated
 target. Run `lease_normal.json`, then `plan_normal.json`, then pass the
 corresponding `fixtures/<command>_examples.json` to either command. These tables
 are included in the replay check.
+
+The `field-control` command simulates per-field control handoff in front of an
+unmodifiable legacy sidecar that only understands a holistic `mode`
+(`drain`→`(false,true)`, `serve`→`(true,false)`), keeps its own persistent
+queue, and returns generic field-agnostic applied receipts. A coordination
+channel tracks the durable queue cursor and per-incarnation field grants, so an
+independent `admit` owner can be delivered either after the execution boundary
+is provably drained (`drain-wait`) or onto an isolated sidecar with a fresh
+object incarnation (`isolate`). Legacy mode rewrites are filtered per field and
+can never overwrite a transferred field; the actual stored binary tuple (which
+can represent `(true,true)`) is the source of truth. After `lease_normal.json`
+and `plan_normal.json`, pass `fixtures/field_control_examples.json`; its tables
+and events are included in database replay.

@@ -1,0 +1,11 @@
+[
+  {"op": "executor", "event_id": "fc-reg-leg", "id": "sidecar-legacy", "kind": "legacy-sidecar"},
+  {"op": "entity", "event_id": "fc-entity", "id": "entity-svc-a", "executor": "sidecar-legacy", "domain": "domain-a", "resource": "svc-a", "at": 6},
+  {"op": "enqueue", "event_id": "fc-enqueue-1", "id": "fc-q-1", "executor": "sidecar-legacy", "domain": "domain-a", "resource": "svc-a", "step": "step-1", "term": 1, "token": "domain-a:1:external-slot-a", "mode": "drain"},
+  {"op": "apply", "event_id": "fc-apply-1", "id": "fc-apply-1", "executor": "sidecar-legacy", "at": 9},
+  {"op": "elect", "event_id": "fc-elect-2", "domain": "domain-a", "term": 2, "holder": "business-controller", "at": 21, "until": 40, "subsystem": "lease"},
+  {"op": "executor", "event_id": "fc-reg-iso", "id": "sidecar-isolated", "kind": "isolated-sidecar"},
+  {"op": "handoff", "event_id": "fc-handoff", "id": "fc-handoff-1", "domain": "domain-a", "resource": "svc-a", "strategy": "isolate", "executor": "sidecar-isolated", "holder": "business-controller", "at": 22},
+  {"op": "write", "event_id": "fc-write-tt", "id": "fc-write-tt", "domain": "domain-a", "resource": "svc-a", "holder": "business-controller", "admit": true, "drain": true, "at": 23},
+  {"op": "snapshot", "event_id": "fc-snapshot", "domain": "domain-a", "resource": "svc-a"}
+]
